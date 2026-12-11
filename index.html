@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Memory Lab · Photobooth in Maastricht</title>
-<meta name="description" content="The Memory Lab is a photobooth at Spilstraat 4-D in Maastricht. Step inside, strike a pose and walk out with a printed strip of three photos.">
+<meta name="description" content="The Memory Lab is a photobooth at Spilstraat 4-D in Maastricht. Memory in the making.">
 <meta property="og:title" content="The Memory Lab · Photobooth in Maastricht">
-<meta property="og:description" content="Step inside, strike a pose, take your strip. Spilstraat 4-D, Maastricht.">
+<meta property="og:description" content="Memory in the making. Spilstraat 4-D, Maastricht.">
 <meta property="og:url" content="https://thememorylabmaastricht.nl/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="The Memory Lab">
@@ -37,6 +37,9 @@ button:disabled{cursor:default;opacity:.6}
 .display{margin:0;font-family:"Donau Neue",Jost,system-ui,sans-serif;font-size:clamp(30px,6vw,44px);font-weight:400;letter-spacing:.04em;text-transform:uppercase;line-height:1.1;color:var(--ink);text-align:center}
 
 .hero{min-height:900px;padding:64px 24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:32px;overflow:hidden;background:var(--page)}
+.hero-brand{margin:0;display:flex;flex-direction:column;align-items:center;gap:14px}
+.hero-title{margin:0}
+.hero-logo{display:block;width:clamp(180px,32vw,260px);height:auto;animation:popin 600ms var(--ease) both}
 .hero-hint{margin:0;font-size:15px;text-align:center}
 .scene{position:relative;width:100%;max-width:600px;aspect-ratio:600/640;transform-origin:50% 60%;transition:transform 750ms var(--ease),opacity 350ms ease 400ms}
 .scene.is-zooming{transform:scale(4.2);opacity:0}
@@ -48,7 +51,7 @@ button:disabled{cursor:default;opacity:.6}
 .bulb-b{animation:twinkle 1.6s ease-in-out .8s infinite}
 
 .door{position:absolute;left:38.33%;top:27.2%;width:23.33%;height:66%;z-index:2;background:transparent;border:none;padding:0;margin:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
-.door-tag{position:relative;display:flex;flex-direction:column;align-items:center;margin-top:10px;transform-origin:50% 0;animation:swing 2.8s ease-in-out infinite}
+.door-tag{position:relative;display:flex;flex-direction:column;align-items:center;margin-top:10px;transform-origin:50% 0;scale:var(--sign-scale,1);animation:swing 2.8s ease-in-out infinite}
 .door-sign{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--gold);color:var(--ink);border:2px solid var(--ink);border-radius:6px;padding:9px 14px 11px;box-shadow:0 4px 0 var(--ink);animation:glow 2.4s ease-in-out infinite;transition:transform 240ms var(--ease),background 140ms}
 .door-sign small{font-size:10px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--wood)}
 .door-sign strong{font-size:19px;font-weight:700;letter-spacing:.01em;white-space:nowrap}
@@ -166,6 +169,17 @@ button:disabled{cursor:default;opacity:.6}
 .btn-ghost{min-height:52px;padding:12px 24px;background:transparent;color:var(--ink);border:2px solid var(--ink);border-radius:4px;font-size:16px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:color 140ms,border-color 140ms}
 .btn-ghost:hover{border-color:var(--brown);color:var(--brown)}
 .page-flash{position:absolute;inset:0;background:#FFFFFF;opacity:.8;pointer-events:none}
+.cam-dialog{width:min(92vw,420px);max-height:90vh;padding:28px 24px 24px;border:2px solid var(--brown);border-radius:10px;background:var(--paper);color:var(--ink);box-shadow:0 6px 0 var(--brown);text-align:center;font-family:Jost,"Noto Sans",system-ui,sans-serif}
+.cam-dialog::backdrop{background:rgba(46,29,18,.55)}
+.cam-dialog[open]{animation:popin 420ms var(--ease) both}
+.cam-dialog-emoji{font-size:44px;line-height:1}
+.cam-dialog-title{margin:10px 0 4px;font-family:"Donau Neue",Jost,system-ui,sans-serif;font-size:28px;font-weight:400;letter-spacing:.04em;text-transform:uppercase;line-height:1.1}
+.cam-dialog-hand{margin:0 0 12px;font-family:Caveat,cursive;font-size:22px;font-weight:700;color:var(--brown);transform:rotate(-3deg)}
+.cam-dialog-lead{margin:0 0 12px;font-size:16px;line-height:1.5;color:var(--wood)}
+.cam-dialog-steps{margin:0 0 20px;padding:14px 16px 14px 36px;text-align:left;background:#FFFFFF;border:1.5px dashed var(--line);border-radius:8px;font-size:15px;line-height:1.5;display:flex;flex-direction:column;gap:6px}
+.cam-dialog-actions{display:flex;flex-direction:column;gap:10px}
+.cam-dialog-actions button{width:100%;justify-content:center}
+.cam-dialog-status{margin:12px 0 0;min-height:1.4em;font-size:14px;color:var(--brown)}
 
 @keyframes sway{0%,100%{transform:skewX(0deg)}50%{transform:skewX(1.6deg)}}
 @keyframes swing{0%,100%{transform:rotate(0deg)}25%{transform:rotate(4deg)}75%{transform:rotate(-4deg)}}
@@ -183,7 +197,7 @@ button:disabled{cursor:default;opacity:.6}
 @keyframes printin{from{opacity:0;translate:0 40px}to{opacity:1;translate:0 0}}
 @media (prefers-reduced-motion:reduce){
 html{scroll-behavior:auto}
-.viewfinder.is-live .vf-lens,.bulb-a,.bulb-b,.inside,.finale,.frame.is-taken,.curtain-sway,.door-tag,.door-sign,.shine,.callout,.callout-in,.magic-btn,.magic-wrap,.happy{animation:none}
+.hero-logo,.cam-dialog[open],.viewfinder.is-live .vf-lens,.bulb-a,.bulb-b,.inside,.finale,.frame.is-taken,.curtain-sway,.door-tag,.door-sign,.shine,.callout,.callout-in,.magic-btn,.magic-wrap,.happy{animation:none}
 .draw{animation:none;stroke-dashoffset:0}
 .pop{animation:none;opacity:1}
 .spark{display:none}
@@ -194,7 +208,10 @@ html{scroll-behavior:auto}
 
 <div id="outside">
 <header class="hero">
-<p class="eyebrow">Memories in the making</p>
+<div class="hero-brand">
+<h1 class="hero-title"><img class="hero-logo" src="assets/logo-672b18.svg" alt="The Memory Lab" width="260" height="118"></h1>
+<p class="eyebrow">Memory in the making</p>
+</div>
 <div class="scene" id="scene">
 <button class="door" id="door" type="button" aria-label="Enter the photobooth">
 <span class="door-tag">
@@ -426,6 +443,20 @@ Download photo</button>
 <div class="page-flash" id="page-flash" hidden></div>
 </main>
 
+<dialog class="cam-dialog" id="cam-dialog" aria-labelledby="cam-dialog-title">
+<div class="cam-dialog-emoji" aria-hidden="true">🙈</div>
+<h2 class="cam-dialog-title" id="cam-dialog-title">The booth can't see you!</h2>
+<p class="cam-dialog-hand">we promise you'll look cute</p>
+<p class="cam-dialog-lead" id="cam-dialog-lead"></p>
+<ol class="cam-dialog-steps" id="cam-dialog-steps"></ol>
+<div class="cam-dialog-actions">
+<button class="btn-primary" id="cam-retry" type="button">I allowed it, try again</button>
+<button class="btn-primary" id="cam-copy" type="button" hidden>Copy the link</button>
+<button class="btn-ghost" id="cam-skip" type="button">Just draw me instead</button>
+</div>
+<p class="cam-dialog-status" id="cam-dialog-status" aria-live="polite"></p>
+</dialog>
+
 <script>
 (() => {
   const TOTAL_SHOTS = 3;
@@ -456,6 +487,40 @@ Download photo</button>
   const PHOTO_WIDTH = 640;
   const PHOTO_HEIGHT = 480;
   const PHOTO_FILTER = 'contrast(1.06) saturate(0.88) sepia(0.14)';
+  const USER_AGENT = navigator.userAgent || '';
+  const IS_IOS = /iPhone|iPad|iPod/.test(USER_AGENT) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const IS_ANDROID = /Android/.test(USER_AGENT);
+  const IS_MOBILE = IS_IOS || IS_ANDROID || Boolean(navigator.userAgentData && navigator.userAgentData.mobile);
+  const IN_APP_BROWSERS = new Map([
+    ['Instagram', /Instagram/],
+    ['Facebook', /FBAN|FBAV|FB_IAB/],
+    ['Messenger', /Messenger/],
+    ['TikTok', /musical_ly|BytedanceWebview|TikTok/],
+    ['Snapchat', /Snapchat/],
+    ['LINE', /\bLine\//]
+  ]);
+  const IOS_BROWSERS = new Map([
+    ['Chrome', /CriOS/],
+    ['Firefox', /FxiOS/],
+    ['Edge', /EdgiOS/]
+  ]);
+  const CAMERA_ERRORS = new Map([
+    ['NotAllowedError', 'blocked'],
+    ['PermissionDeniedError', 'blocked'],
+    ['SecurityError', 'blocked'],
+    ['NotReadableError', 'busy'],
+    ['TrackStartError', 'busy'],
+    ['AbortError', 'busy'],
+    ['NotFoundError', 'missing'],
+    ['DevicesNotFoundError', 'missing'],
+    ['OverconstrainedError', 'missing']
+  ]);
+  const findByPattern = (patterns) => {
+    const match = Array.from(patterns).find(([, pattern]) => pattern.test(USER_AGENT));
+    return match ? match[0] : null;
+  };
+  const IN_APP_NAME = findByPattern(IN_APP_BROWSERS);
+  const IOS_BROWSER_NAME = IS_IOS ? findByPattern(IOS_BROWSERS) : null;
   const CAMERA_NOTES = new Map([
     ['starting', 'Turning on the camera…'],
     ['off', 'No camera? No problem, we will draw you instead.']
@@ -465,6 +530,7 @@ Download photo</button>
   const outsideView = el('outside');
   const insideView = el('inside');
   const scene = el('scene');
+  const SCENE_DESIGN_WIDTH = 600;
   const door = el('door');
   const callout = el('callout');
   const video = el('video');
@@ -479,6 +545,75 @@ Download photo</button>
   const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
   const setState = (patch) => { state = { ...state, ...patch }; render(); };
 
+  const camDialog = el('cam-dialog');
+  const setDialogStatus = (text) => { el('cam-dialog-status').textContent = text; };
+
+  const cameraHelp = (reason) => {
+    if (IN_APP_NAME) {
+      return {
+        lead: `You opened us inside ${IN_APP_NAME}, and it keeps the camera to itself.`,
+        steps: [`Tap the ••• menu in ${IN_APP_NAME}.`, IS_IOS ? 'Choose "Open in Safari" or "Open in browser".' : 'Choose "Open in browser".', 'Step into the booth again. The camera works there!'],
+        canRetry: false
+      };
+    }
+    if (reason === 'busy') {
+      return {
+        lead: 'Another app is using your camera right now.',
+        steps: ['Close the other app (video call, camera app…).', 'Come back here and tap try again.'],
+        canRetry: true
+      };
+    }
+    if (IOS_BROWSER_NAME) {
+      return {
+        lead: 'Your iPhone is keeping the camera to itself.',
+        steps: ['Open the Settings app.', `Find ${IOS_BROWSER_NAME} and turn Camera on.`, 'Come back here and tap try again.'],
+        canRetry: true
+      };
+    }
+    if (IS_IOS) {
+      return {
+        lead: 'Your iPhone is keeping the camera to itself.',
+        steps: ['Tap the aA icon in the address bar.', 'Tap Website Settings and set Camera to Allow.', 'Still blocked? Open Settings → Apps → Safari → Camera → Allow.', 'Come back here and tap try again.'],
+        canRetry: true
+      };
+    }
+    return {
+      lead: 'Your phone is keeping the camera to itself.',
+      steps: ['Tap the icon left of the address bar.', 'Open Permissions and set Camera to Allow.', 'Come back here and tap try again.'],
+      canRetry: true
+    };
+  };
+
+  const openCameraHelp = (reason) => {
+    const help = cameraHelp(reason);
+    el('cam-dialog-lead').textContent = help.lead;
+    const stepsList = el('cam-dialog-steps');
+    stepsList.replaceChildren(...help.steps.map((step) => {
+      const item = document.createElement('li');
+      item.textContent = step;
+      return item;
+    }));
+    el('cam-retry').hidden = !help.canRetry;
+    el('cam-copy').hidden = help.canRetry;
+    setDialogStatus('');
+    if (!camDialog.open) camDialog.showModal();
+  };
+
+  const cameraFailed = (reason) => {
+    setState({ camera: 'off' });
+    if (!IS_MOBILE || reason === 'missing' || state.stage !== 'inside' || state.finale) return;
+    openCameraHelp(reason);
+  };
+
+  const cameraPermissionDenied = async () => {
+    try {
+      const status = await navigator.permissions.query({ name: 'camera' });
+      return status.state === 'denied';
+    } catch (error) {
+      return false;
+    }
+  };
+
   const stopCamera = () => {
     if (stream) stream.getTracks().forEach((track) => track.stop());
     stream = null;
@@ -488,7 +623,8 @@ Download photo</button>
 
   const startCamera = async () => {
     if (stream) return;
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { setState({ camera: 'off' }); return; }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { cameraFailed('unsupported'); return; }
+    if (await cameraPermissionDenied()) { cameraFailed('blocked'); return; }
     setState({ camera: 'starting' });
     try {
       const mediaStream = await navigator.mediaDevices.getUserMedia({
@@ -501,7 +637,7 @@ Download photo</button>
       await video.play().catch(() => {});
       setState({ camera: 'live' });
     } catch (error) {
-      setState({ camera: 'off' });
+      cameraFailed(CAMERA_ERRORS.get(error.name) || 'blocked');
     }
   };
 
@@ -532,6 +668,7 @@ Download photo</button>
 
   const leave = () => {
     clearTimers();
+    if (camDialog.open) camDialog.close();
     stopCamera();
     setState({ stage: 'outside', ...INITIAL_BOOTH });
     window.scrollTo(0, 0);
@@ -717,7 +854,25 @@ Download photo</button>
   el('leave').addEventListener('click', leave);
   el('start').addEventListener('click', start);
   el('make-memory').addEventListener('click', makeMemory);
+  el('cam-retry').addEventListener('click', async () => {
+    setDialogStatus('Knocking on the camera…');
+    await startCamera();
+    if (state.camera === 'live') { camDialog.close(); return; }
+    setDialogStatus('Still no camera. Follow the steps above, then try again.');
+  });
+  el('cam-copy').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(location.href);
+      setDialogStatus('Link copied! Paste it into Safari or Chrome.');
+    } catch (error) {
+      setDialogStatus(location.href);
+    }
+  });
+  el('cam-skip').addEventListener('click', () => camDialog.close());
   el('download').addEventListener('click', download);
+  new ResizeObserver(([entry]) => {
+    scene.style.setProperty('--sign-scale', String(Math.min(1, entry.contentRect.width / SCENE_DESIGN_WIDTH)));
+  }).observe(scene);
   render();
 })();
 </script>
