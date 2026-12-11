@@ -10,10 +10,10 @@
 <meta property="og:url" content="https://thememorylabmaastricht.nl/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="The Memory Lab">
-<meta property="og:image" content="https://thememorylabmaastricht.nl/og.png">
+<meta property="og:image" content="https://thememorylabmaastricht.nl/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="The Memory Lab photobooth with a dark green curtain and a marquee sign.">
+<meta property="og:image:alt" content="The Memory Lab logo and a wooden photobooth with a green curtain. Memory in the making, Spilstraat 4-D, Maastricht.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://thememorylabmaastricht.nl/">
 <meta name="theme-color" content="#F4EFE6">
@@ -450,7 +450,8 @@ Download photo</button>
 <p class="cam-dialog-lead" id="cam-dialog-lead"></p>
 <ol class="cam-dialog-steps" id="cam-dialog-steps"></ol>
 <div class="cam-dialog-actions">
-<button class="btn-primary" id="cam-retry" type="button">I allowed it, try again</button>
+<button class="btn-primary" id="cam-reload" type="button" hidden>Ask me again</button>
+<button class="btn-primary" id="cam-retry" type="button" hidden>I allowed it, try again</button>
 <button class="btn-primary" id="cam-copy" type="button" hidden>Copy the link</button>
 <button class="btn-ghost" id="cam-skip" type="button">Just draw me instead</button>
 </div>
@@ -545,6 +546,17 @@ Download photo</button>
   const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
   const setState = (patch) => { state = { ...state, ...patch }; render(); };
 
+  const REENTER_KEY = 'memorylab:reenter-booth';
+  const consumeReentryFlag = () => {
+    try {
+      const flagged = sessionStorage.getItem(REENTER_KEY) === '1';
+      sessionStorage.removeItem(REENTER_KEY);
+      return flagged;
+    } catch (error) {
+      return false;
+    }
+  };
+  const reenteredAfterReload = consumeReentryFlag();
   const camDialog = el('cam-dialog');
   const setDialogStatus = (text) => { el('cam-dialog-status').textContent = text; };
 
@@ -553,34 +565,28 @@ Download photo</button>
       return {
         lead: `You opened us inside ${IN_APP_NAME}, and it keeps the camera to itself.`,
         steps: [`Tap the ••• menu in ${IN_APP_NAME}.`, IS_IOS ? 'Choose "Open in Safari" or "Open in browser".' : 'Choose "Open in browser".', 'Step into the booth again. The camera works there!'],
-        canRetry: false
+        action: 'copy'
       };
     }
     if (reason === 'busy') {
       return {
         lead: 'Another app is using your camera right now.',
         steps: ['Close the other app (video call, camera app…).', 'Come back here and tap try again.'],
-        canRetry: true
-      };
-    }
-    if (IOS_BROWSER_NAME) {
-      return {
-        lead: 'Your iPhone is keeping the camera to itself.',
-        steps: ['Open the Settings app.', `Find ${IOS_BROWSER_NAME} and turn Camera on.`, 'Come back here and tap try again.'],
-        canRetry: true
+        action: 'retry'
       };
     }
     if (IS_IOS) {
-      return {
-        lead: 'Your iPhone is keeping the camera to itself.',
-        steps: ['Tap the aA icon in the address bar.', 'Tap Website Settings and set Camera to Allow.', 'Still blocked? Open Settings → Apps → Safari → Camera → Allow.', 'Come back here and tap try again.'],
-        canRetry: true
-      };
+      const steps = IOS_BROWSER_NAME
+        ? ['Open the Settings app.', `Go to Apps → ${IOS_BROWSER_NAME} and turn Camera on.`, 'Come back here and tap try again.']
+        : ['Tap the button on the left of the address bar.', 'Choose Website Settings and set Camera to Allow.', 'Still blocked? Open Settings → Apps → Safari → Camera → Allow.'];
+      return reenteredAfterReload
+        ? { lead: "Your iPhone didn't ask this time, so it needs one quick switch:", steps, action: 'retry' }
+        : { lead: 'Tap "Ask me again" and choose Allow when your iPhone asks. No popup? Try this:', steps, action: 'reload' };
     }
     return {
-      lead: 'Your phone is keeping the camera to itself.',
-      steps: ['Tap the icon left of the address bar.', 'Open Permissions and set Camera to Allow.', 'Come back here and tap try again.'],
-      canRetry: true
+      lead: 'Your phone remembers a no, so it needs one quick switch:',
+      steps: ['Tap the icon on the left of the address bar.', 'Turn Camera on, then come back and tap try again.'],
+      action: 'retry'
     };
   };
 
@@ -593,8 +599,9 @@ Download photo</button>
       item.textContent = step;
       return item;
     }));
-    el('cam-retry').hidden = !help.canRetry;
-    el('cam-copy').hidden = help.canRetry;
+    el('cam-retry').hidden = help.action !== 'retry';
+    el('cam-reload').hidden = help.action !== 'reload';
+    el('cam-copy').hidden = help.action !== 'copy';
     setDialogStatus('');
     if (!camDialog.open) camDialog.showModal();
   };
@@ -869,11 +876,23 @@ Download photo</button>
     }
   });
   el('cam-skip').addEventListener('click', () => camDialog.close());
+  el('cam-reload').addEventListener('click', () => {
+    try {
+      sessionStorage.setItem(REENTER_KEY, '1');
+    } catch (error) {
+      setDialogStatus('Reloading… tap the curtain again when you are back.');
+    }
+    location.reload();
+  });
   el('download').addEventListener('click', download);
   new ResizeObserver(([entry]) => {
     scene.style.setProperty('--sign-scale', String(Math.min(1, entry.contentRect.width / SCENE_DESIGN_WIDTH)));
   }).observe(scene);
   render();
+  if (reenteredAfterReload) {
+    setState({ stage: 'inside' });
+    startCamera();
+  }
 })();
 </script>
 </body>
