@@ -138,7 +138,6 @@ button:disabled{cursor:default;opacity:.6}
 .frame{position:relative;width:124px;height:93px;display:flex;align-items:center;justify-content:center}
 .frame.is-empty{background:var(--brown);font-size:15px;font-weight:600;color:var(--cream)}
 .frame.is-taken{background:var(--cream);border:2px solid var(--brown);animation:printin 520ms var(--ease) both}
-.frame.is-settled{animation:none}
 .frame-doodle{position:absolute;inset:-2px;pointer-events:none}
 .doodles{position:absolute;inset:0;pointer-events:none;overflow:visible}
 .draw{stroke-dasharray:400;stroke-dashoffset:400;animation:drawon 900ms var(--ease) forwards}
@@ -374,7 +373,7 @@ Leave the booth</button>
 <video class="vf-video" id="video" autoplay playsinline muted hidden></video>
 <div class="vf-lens" aria-hidden="true"></div>
 <span class="vf-live" id="vf-live" hidden>LIVE</span>
-<svg class="vf-accessory" id="vf-accessory" viewBox="0 0 124 93" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#672B18" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path id="vf-accessory-path"/></svg>
+<svg class="vf-accessory" id="vf-accessory" viewBox="0 0 124 93" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#672B18" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden></svg>
 <div class="vf-corner tl" aria-hidden="true"></div>
 <div class="vf-corner tr" aria-hidden="true"></div>
 <div class="vf-corner bl" aria-hidden="true"></div>
@@ -463,10 +462,68 @@ Download photo</button>
   const TOTAL_SHOTS = 3;
   const FACE = '<g transform="translate(36 26.5) scale(1.18)" fill="none" stroke="#672B18" stroke-width="1.7" stroke-linecap="round"><circle cx="15" cy="12" r="1.5" fill="#672B18"/><circle cx="29" cy="12" r="1.5" fill="#672B18"/><path d="M13 21 Q22 29 31 21"/></g>';
   const SMILE = '<svg width="52" height="40" viewBox="0 0 44 34" fill="none" stroke="#672B18" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="15" cy="12" r="1.5" fill="#672B18"/><circle cx="29" cy="12" r="1.5" fill="#672B18"/><path d="M13 21 Q22 29 31 21"/></svg>';
-  const FRAME_DOODLES = [
-    { d: 'M48 28 L50 15 L56 22 L62 12 L68 22 L74 15 L76 28 Z', fill: '#E8B04B', name: 'crown' },
-    { d: 'M47.7 40.7 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 M64.2 40.7 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 M59.7 39 Q62 37 64.2 39', fill: 'none', name: 'glasses' },
-    { d: 'M54 28 L64 6 L74 26 Z M64 6 m-3 0 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0', fill: '#E8B04B', name: 'party hat' }
+  const ACCESSORY_PACKS = [
+    [
+      { name: 'carnival hat', parts: [
+        { d: 'M47 29 C44 21 40 16 33 14 C42 11 51 15 56 25 Z', fill: '#C8452F' },
+        { d: 'M77 29 C80 21 84 16 91 14 C82 11 73 15 68 25 Z', fill: '#2F6B4A' },
+        { d: 'M53 27 C53 17 57 9 62 3 C67 9 71 17 71 27 Z', fill: '#E8B04B' },
+        { d: 'M45 29 Q62 24 79 29 L79 32 Q62 27 45 32 Z', fill: '#FEF6E6' },
+        { d: 'M33 14 m-2.4 0 a2.4 2.4 0 1 0 4.8 0 a2.4 2.4 0 1 0 -4.8 0 M62 3 m-2.4 0 a2.4 2.4 0 1 0 4.8 0 a2.4 2.4 0 1 0 -4.8 0 M91 14 m-2.4 0 a2.4 2.4 0 1 0 4.8 0 a2.4 2.4 0 1 0 -4.8 0', fill: '#E8B04B' }
+      ] },
+      { name: 'tulip crown', parts: [
+        { d: 'M44 30 Q62 25 80 30', fill: 'none', stroke: '#2F6B4A' },
+        { d: 'M56 28 Q52 26 50.5 21.5 Q55 23.5 56.5 27.5 Z M68 28 Q72 26 73.5 21.5 Q69 23.5 67.5 27.5 Z', fill: '#2F6B4A' },
+        { d: 'M48 29 L48 21', fill: 'none', stroke: '#2F6B4A' },
+        { d: 'M42.5 22 L42 13 L45.5 17 L48 11 L50.5 17 L54 13 L53.5 22 Q48 26 42.5 22 Z', fill: '#E58A9A' },
+        { d: 'M62 29 L62 21', fill: 'none', stroke: '#2F6B4A' },
+        { d: 'M56.5 22 L56 8 L59.5 12 L62 6 L64.5 12 L68 8 L67.5 22 Q62 26 56.5 22 Z', fill: '#C8452F' },
+        { d: 'M76 29 L76 21', fill: 'none', stroke: '#2F6B4A' },
+        { d: 'M70.5 22 L70 13 L73.5 17 L76 11 L78.5 17 L82 13 L81.5 22 Q76 26 70.5 22 Z', fill: '#E8B04B' }
+      ] },
+      { name: 'speech bubble', parts: [
+        { d: 'M77 5 L117 5 Q121 5 121 9 L121 24 Q121 28 117 28 L84 28 L76 35 L78 28 Q73 28 73 24 L73 9 Q73 5 77 5 Z', fill: '#FEF6E6' },
+        { text: 'Hallo', x: 97, y: 15.5, size: 9.5 },
+        { text: 'Mestreech!', x: 97, y: 25, size: 9.5 }
+      ] }
+    ],
+    [
+      { name: 'cat ears', parts: [
+        { d: 'M47 31 L45 13 L59 25 Z M77 31 L79 13 L65 25 Z', fill: '#672B18' },
+        { d: 'M48.5 28 L47.5 18 L55 25 Z M75.5 28 L76.5 18 L69 25 Z', fill: '#E58A9A' },
+        { d: 'M60 45.5 L64 45.5 L62 48 Z', fill: '#E58A9A' },
+        { d: 'M53 47 L39 44 M53 49.5 L38 50.5 M71 47 L85 44 M71 49.5 L86 50.5', fill: 'none' }
+      ] },
+      { name: 'heart glasses', parts: [
+        { d: 'M53.7 47 C44.5 41 47.5 33 53.7 37 C59.9 33 62.9 41 53.7 47 Z M70.2 47 C61 41 64 33 70.2 37 C76.4 33 79.4 41 70.2 47 Z', fill: '#E58A9A' },
+        { d: 'M59.3 38.5 Q62 36.5 64.6 38.5 M47 38.5 L42 37 M77 38.5 L82 37', fill: 'none' },
+        { d: 'M50 39 Q51 37.5 53 38 M66.5 39 Q67.5 37.5 69.5 38', fill: 'none', stroke: '#FEF6E6' }
+      ] },
+      { name: 'party hat', parts: [
+        { d: 'M52 29 L63 6 L74 28 Z', fill: '#E8B04B' },
+        { d: 'M57.2 18.2 L69 23.8 M60.4 11.6 L66.3 14.3', fill: 'none', stroke: '#C8452F' },
+        { d: 'M63 6 m-3 0 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0', fill: '#E58A9A' },
+        { d: 'M41 12 l3 2.5 M35 24 l1.5 3.5', fill: 'none', stroke: '#2F6B4A' },
+        { d: 'M85 8 l2 3 M47 4 l3.5 1', fill: 'none', stroke: '#C8452F' },
+        { d: 'M89 21 l3.5 -1 M80 2 l1 3', fill: 'none', stroke: '#E8B04B' }
+      ] }
+    ],
+    [
+      { name: 'top hat', parts: [
+        { d: 'M50 28 L51 4 L73 4 L74 28 Z', fill: '#2E1D12' },
+        { d: 'M50.6 20 L73.4 20 L73.7 26 L50.3 26 Z', fill: '#C8452F' },
+        { d: 'M42 28.5 Q62 24 82 28.5 Q62 33 42 28.5 Z', fill: '#2E1D12' }
+      ] },
+      { name: 'monocle', parts: [
+        { d: 'M47.5 33 Q53.5 28.5 59.5 32.5', fill: 'none' },
+        { d: 'M76.7 41.5 Q84 54 79 66', fill: 'none', stroke: '#E8B04B' },
+        { d: 'M70.2 40.7 m-6.5 0 a6.5 6.5 0 1 0 13 0 a6.5 6.5 0 1 0 -13 0', fill: 'none', stroke: '#E8B04B', width: 3 },
+        { d: 'M66.5 38.5 Q67.5 36.5 70 36', fill: 'none', stroke: '#FEF6E6' }
+      ] },
+      { name: 'mustache', parts: [
+        { d: 'M62 45.31 C66 43.44 71 43.44 74.5 46.06 C76.5 47.56 79.5 47.56 81 45.69 C81.5 48.69 77.5 50.56 73.5 49.06 C70 47.94 66 47.94 62 48.69 C58 47.94 54 47.94 50.5 49.06 C46.5 50.56 42.5 48.69 43 45.69 C44.5 47.56 47.5 47.56 49.5 46.06 C53 43.44 58 43.44 62 45.31 Z', fill: '#2E1D12' }
+      ] }
+    ]
   ];
   const STRIP_DOODLES = `
 <path class="draw" pathLength="400" d="M36 38 C80 31 150 37 204 33 C209 120 201 300 206 438 C150 445 90 437 34 442 C31 320 39 160 36 38 Z"/>
@@ -538,7 +595,18 @@ Download photo</button>
   const stripStage = el('strip-stage');
   const frameEls = Array.from(document.querySelectorAll('[data-frame]'));
 
-  let state = { stage: 'outside', camera: 'idle', ...INITIAL_BOOTH };
+  let state = { stage: 'outside', camera: 'idle', pack: 0, ...INITIAL_BOOTH };
+  const accessoryAt = (index) => ACCESSORY_PACKS[state.pack][index % TOTAL_SHOTS];
+  const packForNextStrip = () => {
+    if (state.shots < TOTAL_SHOTS) return state.pack;
+    const offset = 1 + Math.floor(Math.random() * (ACCESSORY_PACKS.length - 1));
+    return (state.pack + offset) % ACCESSORY_PACKS.length;
+  };
+  const accessoryMarkup = (accessory, { animated = false, withText = true } = {}) => accessory.parts.map((part) => {
+    if (part.text) return withText ? `<text x="${part.x}" y="${part.y}" text-anchor="middle" font-family="Caveat, cursive" font-weight="700" font-size="${part.size}" fill="#672B18" stroke="none">${part.text}</text>` : '';
+    const draw = animated ? ' class="draw" pathLength="400"' : '';
+    return `<path${draw} d="${part.d}" fill="${part.fill}" stroke="${part.stroke || '#672B18'}" stroke-width="${part.width || 2}"/>`;
+  }).join('');
   let timers = [];
   let stream = null;
 
@@ -677,7 +745,7 @@ Download photo</button>
     clearTimers();
     if (camDialog.open) camDialog.close();
     stopCamera();
-    setState({ stage: 'outside', ...INITIAL_BOOTH });
+    setState({ stage: 'outside', pack: packForNextStrip(), ...INITIAL_BOOTH });
     window.scrollTo(0, 0);
   };
 
@@ -707,12 +775,12 @@ Download photo</button>
 
   const start = () => {
     if (state.running) return;
-    setState({ ...INITIAL_BOOTH, running: true });
+    setState({ ...INITIAL_BOOTH, pack: packForNextStrip(), running: true });
     later(shoot, 300);
   };
 
   const boothMessage = (done) => {
-    const nextAccessory = FRAME_DOODLES[state.shots % FRAME_DOODLES.length].name;
+    const nextAccessory = accessoryAt(state.shots).name;
     const guided = state.camera === 'live';
     if (state.running && state.count === null) return 'Hold that pose';
     if (state.running) return guided ? `Get ready… line up the ${nextAccessory}` : 'Get ready…';
@@ -724,19 +792,13 @@ Download photo</button>
   const renderFrame = (frameEl, index) => {
     const taken = index < state.shots;
     const photo = state.photos[index];
-    const decorated = taken && (state.memory || !photo);
-    const key = decorated ? 'decorated' : taken ? 'taken' : 'empty';
-    const previousKey = frameEl.dataset.key;
-    if (previousKey === key) return;
+    const key = taken ? `taken:${state.pack}` : 'empty';
+    if (frameEl.dataset.key === key) return;
     frameEl.dataset.key = key;
     frameEl.classList.toggle('is-empty', !taken);
     frameEl.classList.toggle('is-taken', taken);
-    frameEl.classList.toggle('is-settled', decorated && previousKey === 'taken');
     if (!taken) { frameEl.textContent = String(index + 1); return; }
-    const doodle = FRAME_DOODLES[index % FRAME_DOODLES.length];
-    const doodleSvg = decorated
-      ? `<svg class="frame-doodle" viewBox="0 0 124 93" width="124" height="93" fill="none" stroke="#672B18" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="draw" pathLength="400" d="${doodle.d}" fill="${doodle.fill}"/></svg>`
-      : '';
+    const doodleSvg = `<svg class="frame-doodle" viewBox="0 0 124 93" width="124" height="93" fill="none" stroke="#672B18" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${accessoryMarkup(accessoryAt(index), { animated: true })}</svg>`;
     frameEl.innerHTML = (photo ? `<img class="frame-photo" src="${photo}" alt="Photo ${index + 1}">` : SMILE) + doodleSvg;
   };
 
@@ -745,10 +807,10 @@ Download photo</button>
     const hideGuide = state.camera !== 'live' || done || state.flash;
     guide.toggleAttribute('hidden', hideGuide);
     if (hideGuide) return;
-    const accessory = FRAME_DOODLES[state.shots % FRAME_DOODLES.length];
-    const path = el('vf-accessory-path');
-    path.setAttribute('d', accessory.d);
-    path.setAttribute('fill', accessory.fill);
+    const guideKey = `${state.pack}:${state.shots % TOTAL_SHOTS}`;
+    if (guide.dataset.key === guideKey) return;
+    guide.dataset.key = guideKey;
+    guide.innerHTML = accessoryMarkup(accessoryAt(state.shots));
   };
 
   const renderStripDoodles = () => {
@@ -831,8 +893,7 @@ Download photo</button>
   };
 
   const accessoryUri = (index) => {
-    const accessory = FRAME_DOODLES[index % FRAME_DOODLES.length];
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${FRAME_W}" height="${FRAME_H}" viewBox="0 0 124 93"><path d="${accessory.d}" fill="${accessory.fill}" stroke="#672B18" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${FRAME_W}" height="${FRAME_H}" viewBox="0 0 124 93" fill="none" stroke-linecap="round" stroke-linejoin="round">${accessoryMarkup(accessoryAt(index), { withText: false })}</svg>`;
     return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
   };
 
@@ -841,7 +902,8 @@ Download photo</button>
     const [logo, pictures, accessories] = await Promise.all([
       loadImage('assets/logo-672b18.svg').catch(() => null),
       Promise.all(shotIndexes.map((i) => loadImage(state.photos[i] || placeholderFrameUri()))),
-      Promise.all(shotIndexes.map((i) => loadImage(accessoryUri(i)).catch(() => null)))
+      Promise.all(shotIndexes.map((i) => loadImage(accessoryUri(i)).catch(() => null))),
+      document.fonts ? document.fonts.load('700 32px Caveat').catch(() => null) : null
     ]);
     const canvas = document.createElement('canvas');
     canvas.width = STRIP_W;
@@ -856,6 +918,12 @@ Download photo</button>
       context.strokeStyle = '#672B18';
       context.strokeRect(STRIP_PAD + FRAME_BORDER / 2, top + FRAME_BORDER / 2, FRAME_W - FRAME_BORDER, FRAME_H - FRAME_BORDER);
       if (accessories[i]) context.drawImage(accessories[i], STRIP_PAD, top, FRAME_W, FRAME_H);
+      context.fillStyle = '#672B18';
+      context.textAlign = 'center';
+      accessoryAt(i).parts.filter((part) => part.text).forEach((part) => {
+        context.font = `700 ${part.size * STRIP_SCALE}px Caveat, cursive`;
+        context.fillText(part.text, STRIP_PAD + part.x * STRIP_SCALE, top + part.y * STRIP_SCALE);
+      });
     });
     if (logo) {
       const logoTop = STRIP_PAD + TOTAL_SHOTS * FRAME_H + (TOTAL_SHOTS - 1) * STRIP_GAP + LOGO_TOP_GAP;
