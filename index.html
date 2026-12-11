@@ -602,13 +602,24 @@ Download photo</button>
   const stripStage = el('strip-stage');
   const frameEls = Array.from(document.querySelectorAll('[data-frame]'));
 
-  let state = { stage: 'outside', camera: 'idle', pack: 0, ...INITIAL_BOOTH };
-  const accessoryAt = (index) => ACCESSORY_PACKS[state.pack][index % TOTAL_SHOTS];
-  const packForNextStrip = () => {
-    if (state.shots < TOTAL_SHOTS) return state.pack;
-    const offset = 1 + Math.floor(Math.random() * (ACCESSORY_PACKS.length - 1));
-    return (state.pack + offset) % ACCESSORY_PACKS.length;
+  const [MAASTRICHT_ACCESSORIES] = ACCESSORY_PACKS;
+  const ALL_ACCESSORIES = ACCESSORY_PACKS.flat();
+  const shuffled = (items) => {
+    const copy = [...items];
+    for (let i = copy.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
   };
+  const drawLineup = () => {
+    const [opener] = shuffled(MAASTRICHT_ACCESSORIES);
+    const others = shuffled(ALL_ACCESSORIES.filter((accessory) => accessory !== opener));
+    return [opener, ...others.slice(0, TOTAL_SHOTS - 1)];
+  };
+  let state = { stage: 'outside', camera: 'idle', lineup: drawLineup(), ...INITIAL_BOOTH };
+  const accessoryAt = (index) => state.lineup[index % TOTAL_SHOTS];
+  const lineupForNextStrip = () => (state.shots < TOTAL_SHOTS ? state.lineup : drawLineup());
   const accessoryMarkup = (accessory, { animated = false, withText = true } = {}) => accessory.parts.map((part) => {
     if (part.text) return withText ? `<text x="${part.x}" y="${part.y}" text-anchor="middle" font-family="Caveat, cursive" font-weight="700" font-size="${part.size}" fill="#672B18" stroke="none">${part.text}</text>` : '';
     const draw = animated ? ' class="draw" pathLength="400"' : '';
@@ -752,7 +763,7 @@ Download photo</button>
     clearTimers();
     if (camDialog.open) camDialog.close();
     stopCamera();
-    setState({ stage: 'outside', pack: packForNextStrip(), ...INITIAL_BOOTH });
+    setState({ stage: 'outside', lineup: lineupForNextStrip(), ...INITIAL_BOOTH });
     window.scrollTo(0, 0);
   };
 
@@ -782,7 +793,7 @@ Download photo</button>
 
   const start = () => {
     if (state.running) return;
-    setState({ ...INITIAL_BOOTH, pack: packForNextStrip(), running: true });
+    setState({ ...INITIAL_BOOTH, lineup: lineupForNextStrip(), running: true });
     later(shoot, 300);
   };
 
@@ -799,7 +810,7 @@ Download photo</button>
   const renderFrame = (frameEl, index) => {
     const taken = index < state.shots;
     const photo = state.photos[index];
-    const key = taken ? `taken:${state.pack}` : 'empty';
+    const key = taken ? `taken:${accessoryAt(index).name}` : 'empty';
     if (frameEl.dataset.key === key) return;
     frameEl.dataset.key = key;
     frameEl.classList.toggle('is-empty', !taken);
@@ -814,7 +825,7 @@ Download photo</button>
     const hideGuide = state.camera !== 'live' || done || state.flash;
     guide.toggleAttribute('hidden', hideGuide);
     if (hideGuide) return;
-    const guideKey = `${state.pack}:${state.shots % TOTAL_SHOTS}`;
+    const guideKey = accessoryAt(state.shots).name;
     if (guide.dataset.key === guideKey) return;
     guide.dataset.key = guideKey;
     guide.innerHTML = accessoryMarkup(accessoryAt(state.shots));
