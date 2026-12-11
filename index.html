@@ -723,7 +723,8 @@ Download photo</button>
 
   const renderFrame = (frameEl, index) => {
     const taken = index < state.shots;
-    const decorated = taken && state.memory;
+    const photo = state.photos[index];
+    const decorated = taken && (state.memory || !photo);
     const key = decorated ? 'decorated' : taken ? 'taken' : 'empty';
     const previousKey = frameEl.dataset.key;
     if (previousKey === key) return;
@@ -736,7 +737,6 @@ Download photo</button>
     const doodleSvg = decorated
       ? `<svg class="frame-doodle" viewBox="0 0 124 93" width="124" height="93" fill="none" stroke="#672B18" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="draw" pathLength="400" d="${doodle.d}" fill="${doodle.fill}"/></svg>`
       : '';
-    const photo = state.photos[index];
     frameEl.innerHTML = (photo ? `<img class="frame-photo" src="${photo}" alt="Photo ${index + 1}">` : SMILE) + doodleSvg;
   };
 
@@ -830,10 +830,18 @@ Download photo</button>
     link.remove();
   };
 
+  const accessoryUri = (index) => {
+    const accessory = FRAME_DOODLES[index % FRAME_DOODLES.length];
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${FRAME_W}" height="${FRAME_H}" viewBox="0 0 124 93"><path d="${accessory.d}" fill="${accessory.fill}" stroke="#672B18" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+  };
+
   const download = async () => {
-    const [logo, ...pictures] = await Promise.all([
+    const shotIndexes = Array.from({ length: TOTAL_SHOTS }, (_, i) => i);
+    const [logo, pictures, accessories] = await Promise.all([
       loadImage('assets/logo-672b18.svg').catch(() => null),
-      ...Array.from({ length: TOTAL_SHOTS }, (_, i) => loadImage(state.photos[i] || placeholderFrameUri()))
+      Promise.all(shotIndexes.map((i) => loadImage(state.photos[i] || placeholderFrameUri()))),
+      Promise.all(shotIndexes.map((i) => loadImage(accessoryUri(i)).catch(() => null)))
     ]);
     const canvas = document.createElement('canvas');
     canvas.width = STRIP_W;
@@ -847,6 +855,7 @@ Download photo</button>
       context.lineWidth = FRAME_BORDER;
       context.strokeStyle = '#672B18';
       context.strokeRect(STRIP_PAD + FRAME_BORDER / 2, top + FRAME_BORDER / 2, FRAME_W - FRAME_BORDER, FRAME_H - FRAME_BORDER);
+      if (accessories[i]) context.drawImage(accessories[i], STRIP_PAD, top, FRAME_W, FRAME_H);
     });
     if (logo) {
       const logoTop = STRIP_PAD + TOTAL_SHOTS * FRAME_H + (TOTAL_SHOTS - 1) * STRIP_GAP + LOGO_TOP_GAP;
